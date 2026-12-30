@@ -4,7 +4,7 @@ from django.test import Client, TestCase
 
 from archiv.filters import TabletListFilter
 from archiv.forms import TabletForm
-from archiv.models import Tablet
+from archiv.models import Place, Tablet
 from custom_user_app.models import CustomUser
 
 MODELS = list(apps.all_models["archiv"].values())
@@ -138,6 +138,23 @@ class ArchivTestCase(TestCase):
             elif x.julian_date_year:
                 modern_date = x.modern_date
                 self.assertEqual(modern_date.count("/"), 0)
+
+
+class PlaceDetailTestCase(TestCase):
+    def test_marker_uses_latitude_then_longitude(self):
+        place = Place.objects.create(name="Nippur", lat=32.126944, lng=45.230833)
+        response = self.client.get(place.get_absolute_url())
+        self.assertContains(response, "L.marker([32.126944, 45.230833])")
+
+    def test_map_requires_both_coordinates_but_accepts_zero(self):
+        place = Place.objects.create(name="Test", lng=45.0)
+        response = self.client.get(place.get_absolute_url())
+        self.assertNotContains(response, 'id="yourmap"')
+
+        place.lat, place.lng = 33.5, 0.0
+        place.save()
+        response = self.client.get(place.get_absolute_url())
+        self.assertContains(response, 'id="yourmap"')
 
 
 class TabletFormTestCase(TestCase):
