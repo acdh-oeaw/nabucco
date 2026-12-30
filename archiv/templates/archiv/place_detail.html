@@ -1,5 +1,5 @@
 {% extends "archiv/generic_detail.html" %}
-{% load static %}
+{% load static l10n %}
 {% load leaflet_tags %}
 {% load webpage_extras %}
 
@@ -29,7 +29,7 @@
         <dt>Pleiades</dt>
         <dd><a href="{{ object.pleiades_url }}">{{ object.pleiades_url }}</a></dd>
         {% endif %}
-        {% if object.lng %}
+        {% if object.lat is not None and object.lng is not None %}
         <dt>Coordinates</dt>
         <dd><span id="lng">{{ object.lng }}</span> <span id="lat">{{ object.lat }}</span></dd>
         {% endif %}
@@ -44,7 +44,7 @@
         {% endfor %}
         {% endif %}
       </dl>
-      {% if object.lng %}
+      {% if object.lat is not None and object.lng is not None %}
       
       <div>
         <h3>Map</h3>
@@ -99,12 +99,10 @@
 
 {% endblock %}
 {% block scripts2 %}
-{% if object.lng %}
+{% if object.lat is not None and object.lng is not None %}
 <script>
-  var lng = document.getElementById("lng").innerText;
-  var lat = document.getElementById("lat").innerText;
   function map_init_basic (map, options) {
-      L.marker([lng, lat]).addTo(map);
+      L.marker([{{ object.lat|unlocalize }}, {{ object.lng|unlocalize }}]).addTo(map);
   }
 </script>
 {% endif %}
